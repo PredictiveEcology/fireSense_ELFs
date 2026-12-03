@@ -1,6 +1,6 @@
 # fireSense_ELFs (development version)
 
-* The SpreadFit and the ignition/escape ledgers are read with `fireSenseUtils::readFitLedger()`, given the `doFit` of the module that fits each model (`fireSense_spreadFit`, `fireSense_ignitionFit`; `FALSE` if that module is not in the run). With `doFit = FALSE` and a named ledger that is missing or has no rows, the latest production fits are read instead, so a run that only predicts needs no ledger of its own. Needs fireSenseUtils >= 0.2.3.9200.
+* The SpreadFit and the ignition/escape ledgers are read with `fireSenseUtils::readFitLedger()`, given the `doFit` of the module that fits each model (`fireSense_spreadFit`, `fireSense_ignitionFit`; `FALSE` if that module is not in the run). With `doFit = FALSE` and a named ledger that is missing or has no rows, the latest production fits are read instead, so a run that only predicts needs no ledger of its own. Needs fireSenseUtils >= 0.2.3.9202.
 
 * `ELFmaps`: the spread fuel coefficients in `ELFfeatures.csv` are one feature per species (dominant and secondary), with a per-ELF `note` naming the species that share a grouped fuel term. Needs fireSenseUtils >= 0.2.3.9189.
 
