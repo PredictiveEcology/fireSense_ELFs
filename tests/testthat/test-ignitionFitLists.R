@@ -205,3 +205,44 @@ test_that("ignitionFitLists() keeps the ledger file of each ELF's fit, for the r
   attr(rows, "ignitionFitFiles") <- NULL
   expect_null(attr(ignitionFitLists(rows, "3.1.1", required = TRUE)$ignition, "ignitionFitFiles"))
 })
+
+## doFit: each model's own module decides whether its ledger may fall back to the latest production fits
+
+test_that("init reads both ledgers with the doFit of their own modules, spread nationally", {
+  seen <- list()
+  local_mocked_bindings(readFitLedger = function(model, filename, cloudFolderID, domain, destinationPath,
+                                                 doFit = NA, ...) {
+    seen[[model]] <<- list(filename = filename, domain = domain, doFit = doFit)
+    NULL
+  }, .package = "fireSenseUtils")
+  sim <- toySimInit(objects = list(.ELFind = "3.1.2"))
+  sim@params$fireSense_spreadFit <- list(doFit = FALSE)
+  sim@params$fireSense_ignitionFit <- list(doFit = TRUE)
+  mockInitWorld()
+  suppressMessages(runInit(sim))
+  expect_false(seen$spread$doFit)
+  expect_null(seen$spread$domain)
+  expect_true(seen$ignition$doFit)
+  ## a model whose module is not in the run is read only
+  sim <- toySimInit(objects = list(.ELFind = "3.1.2"))
+  suppressMessages(runInit(sim))
+  expect_false(seen$spread$doFit)
+  expect_false(seen$ignition$doFit)
+})
+
+test_that("with doFit FALSE and no ledger file of its own, the latest ignition fits are read", {
+  d <- withr::local_tempdir()
+  writeToyLedger("3.1.2", path = d, file = "prod.rds")
+  latestRows <- readRDS(file.path(d, "prod.rds"))
+  asked <- NULL
+  local_mocked_bindings(latestIgnitionFits = function(cloudFolderID, destinationPath, polygonIDs = NULL, escapeDefinition = NULL) {
+    asked <<- polygonIDs
+    latestRows
+  }, .package = "fireSenseUtils")
+  polys <- toyELFsWithPoly()$poly
+  polys$ELFind <- polys$ID
+  rows <- suppressMessages(readIgnitionFitRows(polys, NULL, "absent.rds", withr::local_tempdir(),
+                                               doFit = FALSE))
+  expect_setequal(asked, as.character(polys$ELFind))
+  expect_identical(as.character(rows$polygonID), "3.1.2")
+})

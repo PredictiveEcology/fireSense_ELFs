@@ -4,8 +4,8 @@
 #' so moving the ledger to another reproducible API changes this function only. With
 #' `ignitionFitFilename = "latest"` each ELF's row comes from the newest ledger file that has it
 #' (`fireSenseUtils::latestIgnitionFits()`, which needs a Drive folder). A named file is read with
-#' `CacheGeo()`, one query per ELF polygon: `CacheGeo()` returns nothing for an area that overlaps an
-#' ELF without a row, so a query over the whole area would hide the ELFs that do have one.
+#' `CacheGeo()`; with `doFit` `FALSE` and no such file (or no rows in it), the latest fits are read instead
+#' (`fireSenseUtils::readFitLedger()`).
 #'
 #' @param ELFpolys `SpatVector` with one polygon per ELF and its name in field `ELFind`.
 #' @param folder The Google Drive folder (url or id) of the ledger; `NULL` keeps a named ledger
@@ -14,25 +14,18 @@
 #' @param escapeDefinition With `"latest"`, the run's `fireSenseUtils::escapeDefinition()`: fits made under another are
 #'   skipped. `NULL`: not checked.
 #' @param destinationPath Local folder for the ledger file.
+#' @param doFit `doFit` of the module that fits the ignition model in this run (`TRUE`, `NA` or `FALSE`).
 #' @return A `data.frame` with a `polygonID` column and the list-columns
 #'   `fireSenseUtils::ignitionFitAdditionalColNamesTxt`, or `NULL` if there is none.
-readIgnitionFitRows <- function(ELFpolys, folder, filename, destinationPath, escapeDefinition = NULL) {
+readIgnitionFitRows <- function(ELFpolys, folder, filename, destinationPath, escapeDefinition = NULL,
+                                doFit = NA) {
   ELFinds <- as.character(ELFpolys$ELFind)
-  if (identical(filename, "latest")) {
-    return(fireSenseUtils::latestIgnitionFits(folder, destinationPath = destinationPath,
-                                              polygonIDs = ELFinds, escapeDefinition = escapeDefinition))
-  }
-  rows <- lapply(seq_along(ELFinds), function(i) {
-    r <- CacheGeo(cloudFolderID = folder, targetFile = filename, destinationPath = destinationPath,
-                  domain = sf::st_as_sf(ELFpolys[i]), action = "nothing", useCache = FALSE,
-                  bufferOK = TRUE,
-                  ## `purge` re-downloads from the cloud copy; a local-only ledger has none, and
-                  ## `prepInputs()` then cannot find the local file it just set aside.
-                  purge = if (is.null(folder)) FALSE else 7)
-    if (is.data.frame(r)) r[as.character(r$polygonID) == ELFinds[i], , drop = FALSE]
-  })
-  rows <- rows[lengths(rows) > 0L]
-  if (length(rows)) do.call(rbind, rows)
+  ## every row (`domain = NULL`), then those of the ELFs of this run: a query by area would return nothing
+  ## for an area that overlaps an ELF without a row, hiding the ELFs that do have one
+  rows <- fireSenseUtils::readFitLedger("ignition", filename, folder, domain = NULL, destinationPath = destinationPath,
+                                        doFit = doFit, escapeDefinition = escapeDefinition,
+                                        polygonIDs = ELFinds)
+  if (is.data.frame(rows)) rows[as.character(rows$polygonID) %in% ELFinds, , drop = FALSE]
 }
 
 #' One fitted ignition model and one fitted escape model per ELF

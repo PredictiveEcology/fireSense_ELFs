@@ -43,7 +43,7 @@ defineModule(sim, list(
                   "PredictiveEcology/SpaDES.core@development (>= 3.2.1.9056)",
                   "PredictiveEcology/LandR@development (>= 1.2.0.9021)",
                   "deldir", "withr", "sf", "FOR-CAST/fireregimetools@main (>= 0.1.0.9008)",
-                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9189)", # elfCacheFolder() (9182); elfFitDates(), plotELFs() date metric (9187); elfFeatures(), elfOutlines(), pixelAreaHa(), noELFPlan() (9188); fuel coefficients by species (9189)
+                  "PredictiveEcology/fireSenseUtils@development (>= 0.2.3.9202)", # 9202: readFitLedger() (fireSenseUtils#273); elfCacheFolder() (9182); elfFitDates(), plotELFs() date metric (9187); elfFeatures(), elfOutlines(), pixelAreaHa(), noELFPlan() (9188); fuel coefficients by species (9189)
                   "PredictiveEcology/SpaDES.project@development (>= 1.2.0.9041)"), # plotSAs(): skips a bbox named studyArea* (9039); crops rasters to its window (9041)
   parameters = bindrows(
     defineParameter("sppEquivCol", "character", "LandR", NA, NA,
@@ -362,19 +362,17 @@ Init <- function(sim) {
   ## which is refreshed from the Drive folder only when that is reachable.
   spreadFitPreRun <- if (heldOut) {
     NULL
-  } else if (latest) {
-    fireSenseUtils::latestSpreadFits(prepInputsFSURL, destinationPath = inputPath(sim),
-                                      polygonIDs = if (hasStudyAreaLarge) as.character(unique(pp$ELFind)),
-                                      escapeDefinition = escapeDef)
   } else {
-    ledger <- reproducible::CacheGeoLedger(fireSenseParamsRDS, remote = prepInputsFSURL,
-                                           destinationPath = inputPath(sim), key = "polygonID")
-    rows <- reproducible::CacheGeoRead(ledger, area = NULL)
-    if (NROW(rows) == 0L) {
+    ## national: every row of the ledger (`domain = NULL`), whatever the ELFs of this run
+    rows <- fireSenseUtils::readFitLedger("spread", fireSenseParamsRDS, prepInputsFSURL, domain = NULL,
+                                          destinationPath = inputPath(sim),
+                                          doFit = fireSenseUtils::moduleDoFit(SpaDES.core::params(sim)$fireSense_spreadFit, "fireSense_spreadFit"),
+                                          escapeDefinition = escapeDef,
+                                          polygonIDs = if (hasStudyAreaLarge) as.character(unique(pp$ELFind)))
+    if (NROW(rows) == 0L)
       message("fireSense_ELFs: no '", fireSenseParamsRDS, "' in ", prepInputsFSURL,
               " -- treating this as no pre-run SpreadFit results yet.")
-      NULL
-    } else rows
+    if (NROW(rows)) rows
   }
   
   
@@ -476,7 +474,8 @@ Init <- function(sim) {
                                         folder = SpaDES.core::paramCheckOtherMods(sim, "ignitionFitGoogleDriveFolder"),
                                         filename = SpaDES.core::paramCheckOtherMods(sim, "ignitionFitFilename"),
                                         destinationPath = inputPath,
-                                        escapeDefinition = escapeDef)
+                                        escapeDefinition = escapeDef,
+                                        doFit = fireSenseUtils::moduleDoFit(SpaDES.core::params(sim)$fireSense_ignitionFit, "fireSense_ignitionFit"))
     ignitionFits <- ignitionFitLists(ignitionRows, ELFpolys$ELFind, required = hasStudyAreaLarge)
     fireSense_IgnitionFittedList <- ignitionFits$ignition
     fireSense_EscapeFittedList <- ignitionFits$escape

@@ -7,12 +7,8 @@
 #' @return logical(1).
 #' @keywords internal
 .fitsAllowed <- function(sim) {
-  orNA <- function(x) if (is.null(x)) NA else x
-  doFit <- lapply(SpaDES.core::params(sim), function(p) {
-    if (!"doFit" %in% names(p)) return(NULL)
-    fireSenseUtils::resolveDoFit(p$doFit, orNA(p$refitExisting), orNA(p$stopIfNoPreRunFit), message = FALSE)
-  })
-  doFit <- unlist(doFit)
+  hasDoFit <- Filter(function(p) "doFit" %in% names(p), SpaDES.core::params(sim))
+  doFit <- unlist(Map(fireSenseUtils::moduleDoFit, hasDoFit, names(hasDoFit)))
   length(doFit) > 0L && !all(doFit %in% FALSE)
 }
 
