@@ -23,7 +23,8 @@ readIgnitionFitRows <- function(ELFpolys, folder, filename, destinationPath, esc
   ## every row (`domain = NULL`), then those of the ELFs of this run: a query by area would return nothing
   ## for an area that overlaps an ELF without a row, hiding the ELFs that do have one
   rows <- fireSenseUtils::readFitLedger("ignition", filename, folder, domain = NULL, destinationPath = destinationPath,
-                                        doFit = doFit, escapeDefinition = escapeDefinition)
+                                        doFit = doFit, escapeDefinition = escapeDefinition,
+                                        polygonIDs = ELFinds)
   if (is.data.frame(rows)) rows[as.character(rows$polygonID) %in% ELFinds, , drop = FALSE]
 }
 

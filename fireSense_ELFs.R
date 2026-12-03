@@ -367,7 +367,8 @@ Init <- function(sim) {
     rows <- fireSenseUtils::readFitLedger("spread", fireSenseParamsRDS, prepInputsFSURL, domain = NULL,
                                           destinationPath = inputPath(sim),
                                           doFit = .modelDoFit(sim, "fireSense_spreadFit"),
-                                          escapeDefinition = escapeDef)
+                                          escapeDefinition = escapeDef,
+                                          polygonIDs = if (hasStudyAreaLarge) as.character(unique(pp$ELFind)))
     if (NROW(rows) == 0L && !latest)
       message("fireSense_ELFs: no '", fireSenseParamsRDS, "' in ", prepInputsFSURL,
               " -- treating this as no pre-run SpreadFit results yet.")
