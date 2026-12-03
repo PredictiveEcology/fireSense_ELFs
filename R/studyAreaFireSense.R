@@ -7,13 +7,32 @@
 #' @return logical(1).
 #' @keywords internal
 .fitsAllowed <- function(sim) {
-  orNA <- function(x) if (is.null(x)) NA else x
-  doFit <- lapply(SpaDES.core::params(sim), function(p) {
-    if (!"doFit" %in% names(p)) return(NULL)
-    fireSenseUtils::resolveDoFit(p$doFit, orNA(p$refitExisting), orNA(p$stopIfNoPreRunFit), message = FALSE)
-  })
-  doFit <- unlist(doFit)
+  doFit <- unlist(lapply(SpaDES.core::params(sim), .paramDoFit))
   length(doFit) > 0L && !all(doFit %in% FALSE)
+}
+
+#' The `doFit` of one module's parameters, after its deprecated aliases
+#'
+#' @param p A module's parameter list (`SpaDES.core::params(sim)[[module]]`), or `NULL`.
+#' @return `TRUE`, `FALSE` or `NA` (`fireSenseUtils::resolveDoFit()`); `NULL` if `p` has no `doFit`.
+#' @keywords internal
+.paramDoFit <- function(p) {
+  orNA <- function(x) if (is.null(x)) NA else x
+  if (!"doFit" %in% names(p)) return(NULL)
+  fireSenseUtils::resolveDoFit(p$doFit, orNA(p$refitExisting), orNA(p$stopIfNoPreRunFit), message = FALSE)
+}
+
+#' The `doFit` of the module that fits a model in this run
+#'
+#' A model whose module is not in the run is not fitted by it: `FALSE`, so its ledger is read only.
+#'
+#' @param sim A `simList`.
+#' @param module The module that fits the model: `"fireSense_spreadFit"` or `"fireSense_ignitionFit"`.
+#' @return `TRUE`, `FALSE` or `NA`.
+#' @keywords internal
+.modelDoFit <- function(sim, module) {
+  doFit <- .paramDoFit(SpaDES.core::params(sim)[[module]])
+  if (is.null(doFit)) FALSE else doFit
 }
 
 #' Stop when a supplied `studyArea` leaves out part of `studyArea_fireSense`
