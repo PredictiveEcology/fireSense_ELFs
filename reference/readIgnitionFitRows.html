@@ -3,8 +3,8 @@
 so moving the ledger to another reproducible API changes this function only. With
 ignitionFitFilename = &quot;latest&quot; each ELF's row comes from the newest ledger file that has it
 (fireSenseUtils::latestIgnitionFits(), which needs a Drive folder). A named file is read with
-CacheGeo(), one query per ELF polygon: CacheGeo() returns nothing for an area that overlaps an
-ELF without a row, so a query over the whole area would hide the ELFs that do have one."><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
+CacheGeo(); with doFit FALSE and no such file (or no rows in it), the latest fits are read instead
+(fireSenseUtils::readFitLedger())."><!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]--></head><body data-spy="scroll" data-target="#toc">
@@ -22,7 +22,7 @@ ELF without a row, so a query over the whole area would hide the ELFs that do ha
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">fireSense_ELFs</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9015</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.2.0.9016</span>
       </span>
     </div>
 
@@ -62,8 +62,8 @@ ELF without a row, so a query over the whole area would hide the ELFs that do ha
 so moving the ledger to another reproducible API changes this function only. With
 <code>ignitionFitFilename = "latest"</code> each ELF's row comes from the newest ledger file that has it
 (<code><a href="https://rdrr.io/pkg/fireSenseUtils/man/ignitionFitLedger.html" class="external-link">fireSenseUtils::latestIgnitionFits()</a></code>, which needs a Drive folder). A named file is read with
-<code><a href="https://reproducible.predictiveecology.org/reference/CacheGeoLedger.html" class="external-link">CacheGeo()</a></code>, one query per ELF polygon: <code><a href="https://reproducible.predictiveecology.org/reference/CacheGeoLedger.html" class="external-link">CacheGeo()</a></code> returns nothing for an area that overlaps an
-ELF without a row, so a query over the whole area would hide the ELFs that do have one.</p>
+<code><a href="https://reproducible.predictiveecology.org/reference/CacheGeoLedger.html" class="external-link">CacheGeo()</a></code>; with <code>doFit</code> <code>FALSE</code> and no such file (or no rows in it), the latest fits are read instead
+(<code><a href="https://rdrr.io/pkg/fireSenseUtils/man/readFitLedger.html" class="external-link">fireSenseUtils::readFitLedger()</a></code>).</p>
     </div>
 
     <div id="ref-usage">
@@ -72,7 +72,8 @@ ELF without a row, so a query over the whole area would hide the ELFs that do ha
 <span>  <span class="va">folder</span>,</span>
 <span>  <span class="va">filename</span>,</span>
 <span>  <span class="va">destinationPath</span>,</span>
-<span>  escapeDefinition <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  escapeDefinition <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  doFit <span class="op">=</span> <span class="cn">NA</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -100,6 +101,10 @@ local, in <code>destinationPath</code>.</p></dd>
 <dt id="arg-escapedefinition">escapeDefinition<a class="anchor" aria-label="anchor" href="#arg-escapedefinition"></a></dt>
 <dd><p>With <code>"latest"</code>, the run's <code><a href="https://rdrr.io/pkg/fireSenseUtils/man/escapeDefinition.html" class="external-link">fireSenseUtils::escapeDefinition()</a></code>: fits made under another are
 skipped. <code>NULL</code>: not checked.</p></dd>
+
+
+<dt id="arg-dofit">doFit<a class="anchor" aria-label="anchor" href="#arg-dofit"></a></dt>
+<dd><p><code>doFit</code> of the module that fits the ignition model in this run (<code>TRUE</code>, <code>NA</code> or <code>FALSE</code>).</p></dd>
 
 </dl></div>
     <div id="value">
