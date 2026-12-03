@@ -208,15 +208,6 @@ test_that("ignitionFitLists() keeps the ledger file of each ELF's fit, for the r
 
 ## doFit: each model's own module decides whether its ledger may fall back to the latest production fits
 
-test_that(".modelDoFit() is the doFit of the module that fits the model, FALSE when it is not in the run", {
-  sim <- toySimInit(objects = list(.ELFind = "3.1.2"))
-  expect_false(.modelDoFit(sim, "fireSense_ignitionFit"))      # not in this simulation: read only
-  sim@params$fireSense_spreadFit <- list(doFit = NA)
-  sim@params$fireSense_ignitionFit <- list(doFit = TRUE)
-  expect_true(is.na(.modelDoFit(sim, "fireSense_spreadFit")))
-  expect_true(.modelDoFit(sim, "fireSense_ignitionFit"))
-})
-
 test_that("init reads both ledgers with the doFit of their own modules, spread nationally", {
   seen <- list()
   local_mocked_bindings(readFitLedger = function(model, filename, cloudFolderID, domain, destinationPath,
@@ -232,6 +223,11 @@ test_that("init reads both ledgers with the doFit of their own modules, spread n
   expect_false(seen$spread$doFit)
   expect_null(seen$spread$domain)
   expect_true(seen$ignition$doFit)
+  ## a model whose module is not in the run is read only
+  sim <- toySimInit(objects = list(.ELFind = "3.1.2"))
+  suppressMessages(runInit(sim))
+  expect_false(seen$spread$doFit)
+  expect_false(seen$ignition$doFit)
 })
 
 test_that("with doFit FALSE and no ledger file of its own, the latest ignition fits are read", {

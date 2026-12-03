@@ -366,10 +366,10 @@ Init <- function(sim) {
     ## national: every row of the ledger (`domain = NULL`), whatever the ELFs of this run
     rows <- fireSenseUtils::readFitLedger("spread", fireSenseParamsRDS, prepInputsFSURL, domain = NULL,
                                           destinationPath = inputPath(sim),
-                                          doFit = .modelDoFit(sim, "fireSense_spreadFit"),
+                                          doFit = fireSenseUtils::moduleDoFit(SpaDES.core::params(sim)$fireSense_spreadFit, "fireSense_spreadFit"),
                                           escapeDefinition = escapeDef,
                                           polygonIDs = if (hasStudyAreaLarge) as.character(unique(pp$ELFind)))
-    if (NROW(rows) == 0L && !latest)
+    if (NROW(rows) == 0L)
       message("fireSense_ELFs: no '", fireSenseParamsRDS, "' in ", prepInputsFSURL,
               " -- treating this as no pre-run SpreadFit results yet.")
     if (NROW(rows)) rows
@@ -475,7 +475,7 @@ Init <- function(sim) {
                                         filename = SpaDES.core::paramCheckOtherMods(sim, "ignitionFitFilename"),
                                         destinationPath = inputPath,
                                         escapeDefinition = escapeDef,
-                                        doFit = .modelDoFit(sim, "fireSense_ignitionFit"))
+                                        doFit = fireSenseUtils::moduleDoFit(SpaDES.core::params(sim)$fireSense_ignitionFit, "fireSense_ignitionFit"))
     ignitionFits <- ignitionFitLists(ignitionRows, ELFpolys$ELFind, required = hasStudyAreaLarge)
     fireSense_IgnitionFittedList <- ignitionFits$ignition
     fireSense_EscapeFittedList <- ignitionFits$escape
