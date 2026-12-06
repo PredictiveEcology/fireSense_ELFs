@@ -1,5 +1,7 @@
 # fireSense_ELFs (development version)
 
+* `rasterToMatchLargeELF` is on the exact grid of `rasterToMatch` (cropped and extended to it; `alignToGrid()`), so cell numbers of one are cell numbers of the other. Only ELF 5.2.1 differed: its core map had 9 westernmost columns, where the national template is `NA`, that `rasterToMatch` lacks. A supplied `rasterToMatch` on another CRS, resolution or origin stops with a message.
+
 * The SpreadFit and the ignition/escape ledgers are read with `fireSenseUtils::readFitLedger()`, given the `doFit` of the module that fits each model (`fireSense_spreadFit`, `fireSense_ignitionFit`; `FALSE` if that module is not in the run). With `doFit = FALSE` and a named ledger that is missing or has no rows, the latest production fits are read instead, so a run that only predicts needs no ledger of its own. Needs fireSenseUtils >= 0.2.3.9202.
 
 * `ELFmaps`: the spread fuel coefficients in `ELFfeatures.csv` are one feature per species (dominant and secondary), with a per-ELF `note` naming the species that share a grouped fuel term. Needs fireSenseUtils >= 0.2.3.9189.

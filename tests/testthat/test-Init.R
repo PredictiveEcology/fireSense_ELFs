@@ -377,6 +377,8 @@ test_that("maskToELFsWithFits runs over the fitted ELFs and masks a supplied stu
   ## rasterToMatch keeps only cells of the fitted ELFs, and is written to inputPath
   expect_lt(sum(!is.na(terra::values(out$rasterToMatch))), sum(!is.na(terra::values(rtm))))
   expect_true(all(terra::sources(out$rasterToMatch) != ""))
+  ## the ELF map is on the grid that went to the sim, the masked one, not the supplied one
+  expect_true(terra::compareGeom(out$rasterToMatchLargeELF, out$rasterToMatch, stopOnError = FALSE))
 })
 
 ## Every job runs init, and init wrote rasterToMatch_<hash>.tif into the shared inputPath each time. A
