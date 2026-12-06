@@ -538,6 +538,13 @@ Init <- function(sim) {
       Cache(omitArgs = "rastTemplate", .functionName = "rasterToMatch",
             .cacheExtra = list(rastTemplate = attr(rastTemplate, "tags"),
                                rastTemplateDigest = reproducible::.robustDigest(rastTemplate)))
+
+  ## One grid, checked here once: the burn grid is `rasterToMatch`, so every cell number of it must be the same
+  ## cell of the ELF map. `studyAreaLargeELF` is left as derived: it is the ELF's extent, and the cells cut
+  ## here are `NA` in `rasterToMatch`.
+  rasterToMatchLargeELF <- alignToGrid(rasterToMatchLargeELF,
+                                       if (is.null(sim$rasterToMatch)) rasterToMatch else sim$rasterToMatch)
+  if (hasStudyAreaLarge) rasterToMatchELF <- rasterToMatchLargeELF ## identical, as documented
   
   # Put them all in the sim; a supplied rasterToMatch or studyArea was not made here and stays as it is
   objsHere <- depends(sim)@dependencies[[currentModule(sim)]]@outputObjects$objectName
